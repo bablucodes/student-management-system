@@ -1,0 +1,160 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Student Management</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/StudentManagement.styles.css" asp-append-version="true" />
+</head>
+<body>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <div class="app-shell">
+            <aside id="appSidebar" class="app-sidebar" aria-label="Main navigation">
+                <a class="sidebar-brand" asp-controller="Dashboard" asp-action="Index">
+                    <span class="layout-mark">SM</span>
+                    <span>Student<span class="brand-light">Management</span></span>
+                </a>
+                <div class="sidebar-section-label">WORKSPACE</div>
+                <nav class="sidebar-nav" aria-label="Main navigation">
+                    <a asp-controller="Dashboard" asp-action="Index"
+                       class="sidebar-link @(currentController == "Dashboard" ? "active" : "")"
+                       aria-current="@(currentController == "Dashboard" ? "page" : null)">
+                        <span class="sidebar-link-icon">OV</span> Overview
+                    </a>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-controller="Students" asp-action="Index"
+                           class="sidebar-link @(currentController == "Students" && currentAction != "MyProfile" ? "active" : "")"
+                           aria-current="@(currentController == "Students" && currentAction != "MyProfile" ? "page" : null)">
+                            <span class="sidebar-link-icon">ST</span> Students
+                        </a>
+                        <a asp-controller="Faculty" asp-action="Index"
+                           class="sidebar-link @(currentController == "Faculty" ? "active" : "")"
+                           aria-current="@(currentController == "Faculty" ? "page" : null)">
+                            <span class="sidebar-link-icon">FC</span> Faculty
+                        </a>
+                        <a asp-controller="Courses" asp-action="Index"
+                           class="sidebar-link @(currentController == "Courses" ? "active" : "")"
+                           aria-current="@(currentController == "Courses" ? "page" : null)">
+                            <span class="sidebar-link-icon">CR</span> Courses
+                        </a>
+                        <a asp-controller="Attendance" asp-action="Index"
+                           class="sidebar-link @(currentController == "Attendance" ? "active" : "")"
+                           aria-current="@(currentController == "Attendance" ? "page" : null)">
+                            <span class="sidebar-link-icon">AT</span> Attendance
+                        </a>
+                        <a asp-controller="Marks" asp-action="Index"
+                           class="sidebar-link @(currentController == "Marks" ? "active" : "")"
+                           aria-current="@(currentController == "Marks" ? "page" : null)">
+                            <span class="sidebar-link-icon">MK</span> Marks
+                        </a>
+                    }
+                    @if (User.IsInRole("Faculty"))
+                    {
+                        <a asp-controller="FacultyCourses" asp-action="Index"
+                           class="sidebar-link @(currentController == "FacultyCourses" ? "active" : "")"
+                           aria-current="@(currentController == "FacultyCourses" ? "page" : null)">
+                            <span class="sidebar-link-icon">CR</span> My courses
+                        </a>
+                        <a asp-controller="Attendance" asp-action="Index"
+                           class="sidebar-link @(currentController == "Attendance" ? "active" : "")"
+                           aria-current="@(currentController == "Attendance" ? "page" : null)">
+                            <span class="sidebar-link-icon">AT</span> Attendance
+                        </a>
+                        <a asp-controller="Marks" asp-action="Index"
+                           class="sidebar-link @(currentController == "Marks" ? "active" : "")"
+                           aria-current="@(currentController == "Marks" ? "page" : null)">
+                            <span class="sidebar-link-icon">MK</span> Marks
+                        </a>
+                    }
+                    @if (User.IsInRole("Student"))
+                    {
+                        <a asp-controller="Students" asp-action="MyProfile"
+                           class="sidebar-link @(currentController == "Students" && currentAction == "MyProfile" ? "active" : "")"
+                           aria-current="@(currentController == "Students" && currentAction == "MyProfile" ? "page" : null)">
+                            <span class="sidebar-link-icon">ME</span> My profile
+                        </a>
+                        <a asp-controller="StudentCourses" asp-action="Index"
+                           class="sidebar-link @(currentController == "StudentCourses" ? "active" : "")"
+                           aria-current="@(currentController == "StudentCourses" ? "page" : null)">
+                            <span class="sidebar-link-icon">CR</span> My courses
+                        </a>
+                        <a asp-controller="StudentAcademic" asp-action="Attendance"
+                           class="sidebar-link @(currentController == "StudentAcademic" && currentAction == "Attendance" ? "active" : "")"
+                           aria-current="@(currentController == "StudentAcademic" && currentAction == "Attendance" ? "page" : null)">
+                            <span class="sidebar-link-icon">AT</span> My attendance
+                        </a>
+                        <a asp-controller="StudentAcademic" asp-action="Marks"
+                           class="sidebar-link @(currentController == "StudentAcademic" && currentAction == "Marks" ? "active" : "")"
+                           aria-current="@(currentController == "StudentAcademic" && currentAction == "Marks" ? "page" : null)">
+                            <span class="sidebar-link-icon">MK</span> My results
+                        </a>
+                    }
+                </nav>
+                <div class="sidebar-bottom">
+                    <div class="sidebar-user">
+                        <span class="sidebar-user-avatar">@((User.Identity?.Name ?? "U").Substring(0, 1).ToUpperInvariant())</span>
+                        <span class="sidebar-user-info">
+                            <strong>@User.Identity?.Name</strong>
+                            <small>@(User.IsInRole("Admin") ? "Administrator" : User.IsInRole("Faculty") ? "Faculty" : "Student")</small>
+                        </span>
+                    </div>
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="sidebar-logout">Sign out</button>
+                    </form>
+                </div>
+            </aside>
+            <button type="button" class="sidebar-backdrop" data-sidebar-close aria-label="Close navigation" hidden></button>
+            <div class="app-main">
+                <header class="app-topbar">
+                    <button type="button" class="sidebar-toggle" data-sidebar-toggle aria-controls="appSidebar"
+                            aria-expanded="false" aria-label="Open navigation">
+                        <span class="sidebar-toggle-lines" aria-hidden="true"><span></span><span></span><span></span></span>
+                    </button>
+                    <div class="topbar-title">@ViewData["Title"]</div>
+                    <div class="topbar-meta"><span class="status-dot"></span> System active</div>
+                </header>
+                <main role="main" class="app-content">
+                    @RenderBody()
+                </main>
+                <footer class="app-footer">Student Management System <span>·</span> Academic administration portal</footer>
+            </div>
+        </div>
+    }
+    else
+    {
+        <header>
+            <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom shadow-sm">
+                <div class="container-fluid">
+                    <a class="navbar-brand fw-bold d-flex align-items-center gap-2" asp-controller="Home" asp-action="Index">
+                        <span class="layout-mark">SM</span>
+                        Student Management
+                    </a>
+                    <div class="ms-auto">
+                        <a class="btn btn-primary btn-sm" asp-controller="Account" asp-action="Login">Sign in</a>
+                    </div>
+                </div>
+            </nav>
+        </header>
+        <div class="container">
+            <main role="main" class="pb-3">
+                @RenderBody()
+            </main>
+        </div>
+    }
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

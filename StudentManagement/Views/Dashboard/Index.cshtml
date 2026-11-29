@@ -1,0 +1,175 @@
+@model StudentManagement.ViewModels.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+    var firstName = User.Identity?.Name?.Split('@')[0] ?? "there";
+}
+
+<div class="page-heading d-flex flex-wrap justify-content-between align-items-end gap-3">
+    <div>
+        <span class="eyebrow">OVERVIEW</span>
+        <h1>Good day, @firstName</h1>
+        <p>Here is what is happening in your @Model.RoleName.ToLowerInvariant() workspace.</p>
+    </div>
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-controller="Students" asp-action="Create" class="btn btn-primary">
+            <span class="me-1">+</span> Add student
+        </a>
+    }
+</div>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @successMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+        @errorMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (Model.RoleName == "Admin")
+{
+    <section class="stat-grid" aria-label="Management statistics">
+        <article class="stat-card">
+            <div class="stat-icon students-icon">ST</div>
+            <div class="stat-label">Total students</div>
+            <div class="stat-value">@Model.StudentCount</div>
+            <a asp-controller="Students" asp-action="Index">Manage students <span>→</span></a>
+        </article>
+        <article class="stat-card">
+            <div class="stat-icon faculty-icon">FC</div>
+            <div class="stat-label">Faculty members</div>
+            <div class="stat-value">@Model.FacultyCount</div>
+            <span class="stat-note">Across all departments</span>
+        </article>
+        <article class="stat-card">
+            <div class="stat-icon courses-icon">CR</div>
+            <div class="stat-label">Active courses</div>
+            <div class="stat-value">@Model.CourseCount</div>
+            <span class="stat-note">Current course catalogue</span>
+        </article>
+        <article class="stat-card">
+            <div class="stat-icon attendance-icon">AT</div>
+            <div class="stat-label">Attendance rate</div>
+            <div class="stat-value">@Model.AttendanceRate.ToString("0.#")<span class="stat-percent">%</span></div>
+            <span class="stat-note">Across recorded sessions</span>
+        </article>
+    </section>
+
+    <section class="dashboard-panel">
+        <div class="panel-heading">
+            <div>
+                <h2>Recent student registrations</h2>
+                <p>The latest student records added to the system.</p>
+            </div>
+            <a asp-controller="Students" asp-action="Index" class="text-link">View all students <span>→</span></a>
+        </div>
+        @if (Model.RecentStudents.Count == 0)
+        {
+            <div class="empty-state">
+                <div class="empty-state-icon">ST</div>
+                <h3>No student records yet</h3>
+                <p>Add the first student record to get started.</p>
+                <a asp-controller="Students" asp-action="Create" class="btn btn-primary btn-sm">Add student</a>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table dashboard-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Student ID</th>
+                            <th>Department</th>
+                            <th>Admission date</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var student in Model.RecentStudents)
+                    {
+                        <tr>
+                            <td>
+                                <div class="person-cell">
+                                    <span class="person-avatar">@student.FullName.Substring(0, 1).ToUpperInvariant()</span>
+                                    <span class="fw-semibold">@student.FullName</span>
+                                </div>
+                            </td>
+                            <td class="text-muted">@student.StudentId</td>
+                            <td>@student.DepartmentName</td>
+                            <td>@student.AdmissionDate.ToString("dd MMM yyyy")</td>
+                            <td class="text-end">
+                                <a asp-controller="Students" asp-action="Details" asp-route-id="@student.Id" class="table-action">Details</a>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+}
+else if (Model.RoleName == "Student")
+{
+    <section class="stat-grid student-stat-grid">
+        <article class="stat-card">
+            <div class="stat-icon courses-icon">CR</div>
+            <div class="stat-label">Enrolled courses</div>
+            <div class="stat-value">@Model.EnrolledCourseCount</div>
+            <span class="stat-note">Active course enrollments</span>
+        </article>
+        <article class="stat-card">
+            <div class="stat-icon attendance-icon">AT</div>
+            <div class="stat-label">Your attendance</div>
+            <div class="stat-value">@Model.AttendanceRate.ToString("0.#")<span class="stat-percent">%</span></div>
+            <span class="stat-note">Based on recorded classes</span>
+        </article>
+        <article class="stat-card">
+            <div class="stat-icon marks-icon">MK</div>
+            <div class="stat-label">Average result</div>
+            <div class="stat-value">@(Model.AverageMark?.ToString("0.#") ?? "—")<span class="stat-percent">@(Model.AverageMark.HasValue ? "%" : "")</span></div>
+            <span class="stat-note">Across published marks</span>
+        </article>
+        <article class="stat-card">
+            <div class="stat-icon students-icon">SM</div>
+            <div class="stat-label">Current semester</div>
+            <div class="stat-value">@(Model.CurrentSemester > 0 ? Model.CurrentSemester.ToString() : "—")</div>
+            <span class="stat-note">Your academic term</span>
+        </article>
+    </section>
+
+    <section class="dashboard-panel student-profile-prompt">
+        <div>
+            <h2>Keep your profile up to date</h2>
+            <p>Review your student information and update your contact details.</p>
+        </div>
+        <a asp-controller="Students" asp-action="MyProfile" class="btn btn-primary">View my profile <span class="ms-2">→</span></a>
+    </section>
+}
+else
+{
+    <section class="stat-grid">
+        <article class="stat-card">
+            <div class="stat-icon courses-icon">CR</div>
+            <div class="stat-label">Assigned courses</div>
+            <div class="stat-value">@Model.CourseCount</div>
+            <span class="stat-note">Courses assigned to your account</span>
+        </article>
+    </section>
+    <section class="dashboard-panel">
+        <h2>Welcome to your faculty workspace</h2>
+        <p class="mb-3 text-muted">Manage attendance and marks for your assigned courses.</p>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-controller="Attendance" asp-action="Index" class="btn btn-primary">Take attendance</a>
+            <a asp-controller="Marks" asp-action="Index" class="btn btn-outline-primary">Manage marks</a>
+        </div>
+    </section>
+}

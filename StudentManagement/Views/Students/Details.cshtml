@@ -1,0 +1,93 @@
+@model StudentManagement.Models.Student
+
+@{
+    ViewData["Title"] = "Student profile";
+}
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @successMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+        @errorMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="page-heading d-flex flex-wrap justify-content-between align-items-end gap-3">
+    <div>
+        <a asp-action="Index" class="back-link">← Back to students</a>
+        <span class="eyebrow">STUDENT PROFILE</span>
+        <h1>@Model.FullName</h1>
+        <p>@Model.StudentId <span class="mx-2">·</span> @Model.Department.Name</p>
+    </div>
+    @if (User.IsInRole("Admin"))
+    {
+        <div class="d-flex gap-2">
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit student</a>
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Delete</a>
+        </div>
+    }
+</div>
+
+<section class="dashboard-panel profile-panel">
+    <div class="panel-heading">
+        <div>
+            <h2>Personal and academic information</h2>
+            <p>Student record details.</p>
+        </div>
+        @if (Model.ApplicationUserId is not null)
+        {
+            <span class="account-badge">Login linked</span>
+        }
+    </div>
+    <dl class="profile-grid">
+        <div><dt>Student ID</dt><dd>@Model.StudentId</dd></div>
+        <div><dt>Full name</dt><dd>@Model.FullName</dd></div>
+        <div><dt>Email address</dt><dd>@Model.Email</dd></div>
+        <div><dt>Phone</dt><dd>@(string.IsNullOrWhiteSpace(Model.Phone) ? "Not provided" : Model.Phone)</dd></div>
+        <div><dt>Department</dt><dd>@Model.Department.Name</dd></div>
+        <div><dt>Semester</dt><dd>@Model.Semester</dd></div>
+        <div><dt>Gender</dt><dd>@Model.Gender</dd></div>
+        <div><dt>Date of birth</dt><dd>@Model.DateOfBirth.ToString("dd MMM yyyy")</dd></div>
+        <div><dt>Admission date</dt><dd>@Model.AdmissionDate.ToString("dd MMM yyyy")</dd></div>
+        <div class="profile-address"><dt>Address</dt><dd>@(string.IsNullOrWhiteSpace(Model.Address) ? "Not provided" : Model.Address)</dd></div>
+    </dl>
+</section>
+
+<section class="dashboard-panel">
+    <div class="panel-heading">
+        <div>
+            <h2>Enrolled courses</h2>
+            <p>Courses currently associated with this student.</p>
+        </div>
+    </div>
+    @if (Model.Enrollments.Count == 0)
+    {
+        <p class="text-muted mb-0">No course enrollments are recorded.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table dashboard-table align-middle mb-0">
+                <thead><tr><th>Course code</th><th>Course</th><th>Credits</th><th>Status</th></tr></thead>
+                <tbody>
+                @foreach (var enrollment in Model.Enrollments.OrderBy(item => item.Course.Name))
+                {
+                    <tr>
+                        <td>@enrollment.Course.Code</td>
+                        <td>@enrollment.Course.Name</td>
+                        <td>@enrollment.Course.Credits</td>
+                        <td>@(enrollment.IsActive ? "Active" : "Inactive")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

@@ -1,0 +1,85 @@
+@model StudentManagement.ViewModels.AttendanceSessionViewModel
+
+@{
+    ViewData["Title"] = "Mark attendance";
+}
+
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+        @errorMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="page-heading">
+    <a asp-action="Details" asp-route-id="@Model.CourseId" class="back-link">← Back to attendance history</a>
+    <span class="eyebrow">TAKE ATTENDANCE</span>
+    <h1>@Model.CourseName</h1>
+    <p>@Model.CourseCode <span class="mx-2">·</span> @Model.DepartmentName</p>
+</div>
+
+<section class="dashboard-panel form-panel">
+    <div class="panel-heading">
+        <div><h2>Class register</h2><p>Choose the class date and set each active student’s status.</p></div>
+    </div>
+    <form asp-action="Mark" asp-route-id="@Model.CourseId" method="get" class="attendance-date-form mb-4">
+        <div>
+            <label for="attendance-date" class="form-label">Class date</label>
+            <input id="attendance-date" name="date" type="date" value="@Model.AttendanceDate.ToString("yyyy-MM-dd")"
+                   max="@DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd")" class="form-control" />
+        </div>
+        <button type="submit" class="btn btn-outline-primary">Load date</button>
+    </form>
+
+    @if (Model.Entries.Count == 0)
+    {
+        <div class="empty-state">
+            <div class="empty-state-icon">ST</div>
+            <h3>No active students</h3>
+            <p>Only active course enrollments are included in attendance sessions.</p>
+        </div>
+    }
+    else
+    {
+        <form asp-action="Mark" asp-route-id="@Model.CourseId" method="post">
+            @Html.AntiForgeryToken()
+            <input asp-for="CourseId" type="hidden" />
+            <input asp-for="AttendanceDate" type="hidden" />
+            <div class="table-responsive">
+                <table class="table dashboard-table align-middle">
+                    <thead><tr><th>Student</th><th>Student ID</th><th>Semester</th><th>Present</th></tr></thead>
+                    <tbody>
+                    @for (var index = 0; index < Model.Entries.Count; index++)
+                    {
+                        <tr>
+                            <td>
+                                <span class="fw-semibold">@Model.Entries[index].FullName</span>
+                                <input asp-for="Entries[index].FullName" type="hidden" />
+                            </td>
+                            <td>
+                                @Model.Entries[index].StudentNumber
+                                <input asp-for="Entries[index].StudentNumber" type="hidden" />
+                            </td>
+                            <td>
+                                @Model.Entries[index].Semester
+                                <input asp-for="Entries[index].Semester" type="hidden" />
+                            </td>
+                            <td>
+                                <input asp-for="Entries[index].StudentId" type="hidden" />
+                                <label class="attendance-check">
+                                    <input asp-for="Entries[index].IsPresent" class="form-check-input" />
+                                    <span>Present</span>
+                                </label>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+            <div class="d-flex justify-content-end">
+                <button type="submit" class="btn btn-primary">Save attendance</button>
+            </div>
+        </form>
+    }
+</section>

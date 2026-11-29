@@ -1,0 +1,73 @@
+@model StudentManagement.ViewModels.CourseListViewModel
+
+@{
+    ViewData["Title"] = "Courses";
+}
+
+<div class="page-heading d-flex flex-wrap justify-content-between align-items-end gap-3">
+    <div>
+        <span class="eyebrow">ACADEMIC CATALOGUE</span>
+        <h1>Courses</h1>
+        <p>Manage course information, assigned faculty and student enrollment.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary"><span class="me-1">+</span> Add course</a>
+</div>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @successMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+        @errorMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<section class="dashboard-panel">
+    <div class="student-list-summary">
+        <span><strong>@Model.Courses.Count</strong> course@(Model.Courses.Count == 1 ? "" : "s")</span>
+    </div>
+    @if (Model.Courses.Count == 0)
+    {
+        <div class="empty-state">
+            <div class="empty-state-icon">CR</div>
+            <h3>No courses yet</h3>
+            <p>Create a course to begin assigning faculty and students.</p>
+            <a asp-action="Create" class="btn btn-primary btn-sm">Add course</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table dashboard-table align-middle mb-0">
+                <thead>
+                    <tr><th>Course</th><th>Department</th><th>Faculty</th><th>Credits</th><th>Students</th><th></th></tr>
+                </thead>
+                <tbody>
+                @foreach (var course in Model.Courses)
+                {
+                    <tr>
+                        <td>
+                            <span class="d-block fw-semibold">@course.Name</span>
+                            <small class="text-muted">@course.Code</small>
+                        </td>
+                        <td>@course.DepartmentName</td>
+                        <td>@(course.FacultyName ?? "Not assigned")</td>
+                        <td>@course.Credits</td>
+                        <td>@course.ActiveEnrollmentCount</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Details" asp-route-id="@course.Id" class="table-action">Manage</a>
+                            <a asp-action="Edit" asp-route-id="@course.Id" class="table-action ms-2">Edit</a>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

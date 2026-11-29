@@ -1,0 +1,63 @@
+@model StudentManagement.ViewModels.StudentAttendanceViewModel
+
+@{
+    ViewData["Title"] = "My attendance";
+}
+
+<div class="page-heading">
+    <span class="eyebrow">MY ACADEMICS</span>
+    <h1>My attendance</h1>
+    <p>Your attendance history across enrolled courses.</p>
+</div>
+
+<section class="stat-grid student-stat-grid">
+    <article class="stat-card">
+        <div class="stat-icon attendance-icon">AT</div>
+        <div class="stat-label">Attendance rate</div>
+        <div class="stat-value">@(Model.AttendanceRate?.ToString("0.#") ?? "—")<span class="stat-percent">@(Model.AttendanceRate.HasValue ? "%" : "")</span></div>
+        <span class="stat-note">Based on all recorded sessions</span>
+    </article>
+    <article class="stat-card">
+        <div class="stat-icon students-icon">PR</div>
+        <div class="stat-label">Present</div>
+        <div class="stat-value">@Model.PresentCount</div>
+        <span class="stat-note">Classes marked present</span>
+    </article>
+    <article class="stat-card">
+        <div class="stat-icon faculty-icon">CL</div>
+        <div class="stat-label">Recorded classes</div>
+        <div class="stat-value">@Model.TotalCount</div>
+        <span class="stat-note">Across all courses</span>
+    </article>
+</section>
+
+<section class="dashboard-panel">
+    <div class="panel-heading"><div><h2>Attendance history</h2><p>Only your own attendance records are shown.</p></div></div>
+    @if (Model.Records.Count == 0)
+    {
+        <div class="empty-state">
+            <div class="empty-state-icon">AT</div>
+            <h3>No attendance records yet</h3>
+            <p>Your course attendance will appear here after faculty records a class session.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table dashboard-table align-middle mb-0">
+                <thead><tr><th>Date</th><th>Course</th><th>Course code</th><th>Status</th></tr></thead>
+                <tbody>
+                @foreach (var record in Model.Records)
+                {
+                    <tr>
+                        <td>@record.AttendanceDate.ToString("dd MMM yyyy")</td>
+                        <td class="fw-semibold">@record.CourseName</td>
+                        <td>@record.CourseCode</td>
+                        <td><span class="semester-badge @(record.IsPresent ? "" : "inactive-badge")">@(record.IsPresent ? "Present" : "Absent")</span></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

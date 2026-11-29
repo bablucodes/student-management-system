@@ -1,0 +1,10 @@
+.vs/
+.vscode/
+bin/
+obj/
+publish/
+*.user
+*.suo
+*.log
+.env
+secrets.json

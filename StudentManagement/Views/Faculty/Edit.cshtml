@@ -1,0 +1,27 @@
+@model StudentManagement.ViewModels.FacultyFormViewModel
+
+@{
+    ViewData["Title"] = "Edit faculty";
+}
+
+<div class="page-heading">
+    <a asp-action="Details" asp-route-id="@Model.Id" class="back-link">← Back to faculty profile</a>
+    <span class="eyebrow">FACULTY MANAGEMENT</span>
+    <h1>Edit faculty member</h1>
+    <p>Update profile and account information.</p>
+</div>
+
+<section class="dashboard-panel form-panel">
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+        @Html.AntiForgeryToken()
+        <partial name="_FacultyForm" model="Model" />
+        <div class="form-actions">
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-light">Cancel</a>
+            <button type="submit" class="btn btn-primary">Save changes</button>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

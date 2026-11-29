@@ -1,0 +1,34 @@
+@model StudentManagement.Models.Faculty
+
+@{
+    ViewData["Title"] = "Delete faculty";
+    var hasCourses = (bool)(ViewData["HasCourses"] ?? false);
+}
+
+<div class="page-heading">
+    <a asp-action="Details" asp-route-id="@Model.Id" class="back-link">← Back to faculty profile</a>
+    <span class="eyebrow">CONFIRM ACTION</span>
+    <h1>Delete faculty member?</h1>
+    <p>Assigned courses must be reassigned before this faculty profile can be removed.</p>
+</div>
+
+<section class="dashboard-panel delete-panel">
+    <div class="delete-warning">
+        <span class="delete-warning-icon">!</span>
+        <p>Deleting this profile also removes its linked Faculty login account.</p>
+    </div>
+    <dl class="profile-grid compact-profile">
+        <div><dt>Employee ID</dt><dd>@Model.EmployeeId</dd></div>
+        <div><dt>Full name</dt><dd>@Model.FullName</dd></div>
+        <div><dt>Department</dt><dd>@Model.Department.Name</dd></div>
+    </dl>
+    @if (hasCourses)
+    {
+        <div class="alert alert-warning mt-3 mb-0">This faculty member has assigned courses. Reassign them before deleting.</div>
+    }
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="form-actions">
+        @Html.AntiForgeryToken()
+        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-light">Cancel</a>
+        <button type="submit" class="btn btn-danger" disabled="@hasCourses">Delete faculty</button>
+    </form>
+</section>

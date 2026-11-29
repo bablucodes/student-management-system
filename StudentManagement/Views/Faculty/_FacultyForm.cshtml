@@ -1,0 +1,47 @@
+@model StudentManagement.ViewModels.FacultyFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+<div class="form-section-label">FACULTY INFORMATION</div>
+<div class="row g-3">
+    <div class="col-md-4">
+        <label asp-for="EmployeeId" class="form-label"></label>
+        <input asp-for="EmployeeId" class="form-control" placeholder="e.g. FAC001" />
+        <span asp-validation-for="EmployeeId" class="text-danger small"></span>
+    </div>
+    <div class="col-md-8">
+        <label asp-for="FullName" class="form-label"></label>
+        <input asp-for="FullName" class="form-control" autocomplete="name" />
+        <span asp-validation-for="FullName" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" autocomplete="email" />
+        <span asp-validation-for="Email" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Phone" class="form-label"></label>
+        <input asp-for="Phone" class="form-control" autocomplete="tel" />
+        <span asp-validation-for="Phone" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="DepartmentId" class="form-label"></label>
+        <select asp-for="DepartmentId" asp-items="Model.Departments" class="form-select">
+            <option value="0">Select department</option>
+        </select>
+        <span asp-validation-for="DepartmentId" class="text-danger small"></span>
+    </div>
+</div>
+
+@if (Model.Id == 0)
+{
+    <div class="form-section-label mt-4">FACULTY LOGIN</div>
+    <div class="alert alert-info small">
+        A Faculty login will be created using this email. Set a temporary password and share it with the faculty member securely.
+    </div>
+    <div class="mb-3">
+        <label asp-for="InitialPassword" class="form-label"></label>
+        <input asp-for="InitialPassword" class="form-control" autocomplete="new-password" required />
+        <span asp-validation-for="InitialPassword" class="text-danger small"></span>
+    </div>
+}
+<input asp-for="Id" type="hidden" />

@@ -1,0 +1,62 @@
+@model StudentManagement.ViewModels.StudentProfileViewModel
+
+@{
+    ViewData["Title"] = "My profile";
+}
+
+<div class="page-heading">
+    <span class="eyebrow">MY ACCOUNT</span>
+    <h1>My student profile</h1>
+    <p>View your academic information and update permitted contact details.</p>
+</div>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success">@successMessage</div>
+}
+
+<section class="dashboard-panel profile-panel">
+    <div class="panel-heading">
+        <div>
+            <h2>Academic information</h2>
+            <p>For changes to these details, please contact an administrator.</p>
+        </div>
+    </div>
+    <dl class="profile-grid">
+        <div><dt>Student ID</dt><dd>@Model.StudentId</dd></div>
+        <div><dt>Full name</dt><dd>@Model.FullName</dd></div>
+        <div><dt>Email address</dt><dd>@Model.Email</dd></div>
+        <div><dt>Department</dt><dd>@Model.DepartmentName</dd></div>
+        <div><dt>Semester</dt><dd>@Model.Semester</dd></div>
+    </dl>
+</section>
+
+<section class="dashboard-panel form-panel">
+    <div class="panel-heading">
+        <div>
+            <h2>Contact information</h2>
+            <p>You may update your phone number and address.</p>
+        </div>
+    </div>
+    <form asp-action="MyProfile" method="post">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+        <div class="mb-3">
+            <label asp-for="Phone" class="form-label"></label>
+            <input asp-for="Phone" class="form-control" autocomplete="tel" />
+            <span asp-validation-for="Phone" class="text-danger small"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Address" class="form-label"></label>
+            <textarea asp-for="Address" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Address" class="text-danger small"></span>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save contact details</button>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

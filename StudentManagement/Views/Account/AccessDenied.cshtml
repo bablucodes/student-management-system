@@ -1,0 +1,24 @@
+@{
+    Layout = null;
+    ViewData["Title"] = "Access denied";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Access denied</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="auth-body">
+    <main class="access-denied">
+        <div class="auth-mark">SM</div>
+        <span class="auth-kicker">403 FORBIDDEN</span>
+        <h1>Access denied</h1>
+        <p>You do not have permission to view this page.</p>
+        <a class="btn auth-submit px-4" asp-controller="Dashboard" asp-action="Index">Return to dashboard</a>
+    </main>
+</body>
+</html>

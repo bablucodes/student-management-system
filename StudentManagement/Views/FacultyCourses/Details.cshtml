@@ -1,0 +1,45 @@
+@model List<StudentManagement.ViewModels.CourseStudentViewModel>
+
+@{
+    ViewData["Title"] = "Course roster";
+}
+
+<div class="page-heading">
+    <a asp-action="Index" class="back-link">← Back to my courses</a>
+    <span class="eyebrow">COURSE ROSTER</span>
+    <h1>@ViewData["CourseName"]</h1>
+    <p>@ViewData["CourseCode"] <span class="mx-2">·</span> @ViewData["DepartmentName"]</p>
+</div>
+
+<section class="dashboard-panel">
+    <div class="panel-heading">
+        <div><h2>Active students</h2><p>@Model.Count student(s) enrolled in this course.</p></div>
+    </div>
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state">
+            <div class="empty-state-icon">ST</div>
+            <h3>No active enrollments</h3>
+            <p>There are no active students in this course yet.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table dashboard-table align-middle mb-0">
+                <thead><tr><th>Student</th><th>Student ID</th><th>Email</th><th>Semester</th></tr></thead>
+                <tbody>
+                @foreach (var student in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@student.FullName</td>
+                        <td>@student.StudentNumber</td>
+                        <td>@student.Email</td>
+                        <td>@student.Semester</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

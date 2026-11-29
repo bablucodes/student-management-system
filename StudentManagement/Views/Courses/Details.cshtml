@@ -1,0 +1,121 @@
+@model StudentManagement.ViewModels.CourseDetailsViewModel
+
+@{
+    ViewData["Title"] = "Course details";
+}
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @successMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+        @errorMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="page-heading d-flex flex-wrap justify-content-between align-items-end gap-3">
+    <div>
+        <a asp-action="Index" class="back-link">← Back to courses</a>
+        <span class="eyebrow">COURSE DETAILS</span>
+        <h1>@Model.Name</h1>
+        <p>@Model.Code <span class="mx-2">·</span> @Model.DepartmentName <span class="mx-2">·</span> @Model.Credits credits</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="Attendance" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-primary">Attendance report</a>
+        <a asp-controller="Marks" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-primary">Marks report</a>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit course</a>
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Delete</a>
+    </div>
+</div>
+
+<section class="dashboard-panel">
+    <div class="panel-heading">
+        <div>
+            <h2>Enrolled students</h2>
+            <p>@Model.Students.Count(student => student.IsActive) active enrollment(s); inactive records are retained for history.</p>
+        </div>
+    </div>
+
+    @if (Model.Students.Count == 0)
+    {
+        <div class="empty-state">
+            <div class="empty-state-icon">EN</div>
+            <h3>No enrolled students</h3>
+            <p>Enroll students from the course's department below.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table dashboard-table align-middle mb-0">
+                <thead><tr><th>Student</th><th>Student ID</th><th>Semester</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var student in Model.Students)
+                {
+                    <tr>
+                        <td>
+                            <span class="d-block fw-semibold">@student.FullName</span>
+                            <small class="text-muted">@student.Email</small>
+                        </td>
+                        <td>@student.StudentNumber</td>
+                        <td>@student.Semester</td>
+                        <td><span class="semester-badge @(student.IsActive ? "" : "inactive-badge")">@(student.IsActive ? "Active" : "Inactive")</span></td>
+                        <td class="text-end">
+                            @if (student.IsActive)
+                            {
+                                <form asp-action="DeactivateEnrollment" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@Model.Id" />
+                                    <input type="hidden" name="studentId" value="@student.StudentId" />
+                                    <button type="submit" class="table-action danger-link">Deactivate</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <form asp-action="Enroll" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@Model.Id" />
+                                    <input type="hidden" name="StudentId" value="@student.StudentId" />
+                                    <button type="submit" class="table-action">Reactivate</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section class="dashboard-panel form-panel">
+    <div class="panel-heading">
+        <div>
+            <h2>Enroll a student</h2>
+            <p>Only students in @Model.DepartmentName can be enrolled in this course.</p>
+        </div>
+    </div>
+    @if (!Model.AvailableStudents.Any())
+    {
+        <p class="text-muted mb-0">No eligible students are available to enroll.</p>
+    }
+    else
+    {
+        <form asp-action="Enroll" asp-route-id="@Model.Id" method="post" class="enrollment-form">
+            @Html.AntiForgeryToken()
+            <div class="flex-grow-1">
+                <label for="studentId" class="form-label">Student</label>
+                <select id="studentId" name="StudentId" asp-items="Model.AvailableStudents" class="form-select">
+                    <option value="0">Select a student</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Enroll student</button>
+        </form>
+    }
+</section>

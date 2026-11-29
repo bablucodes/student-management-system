@@ -1,0 +1,98 @@
+@model StudentManagement.ViewModels.LoginViewModel
+
+@{
+    Layout = null;
+    ViewData["Title"] = "Sign in";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Student Management</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="auth-body">
+    <main class="auth-shell">
+        <section class="auth-brand" aria-label="Student Management System">
+            <div class="auth-brand-content">
+                <div class="auth-mark">SM</div>
+                <h1>Student Management</h1>
+                <p>Manage academic records, attendance and student performance in one secure workspace.</p>
+                <div class="auth-feature">
+                    <span>01</span>
+                    <div>
+                        <strong>Centralized records</strong>
+                        <small>Students, faculty and courses</small>
+                    </div>
+                </div>
+                <div class="auth-feature">
+                    <span>02</span>
+                    <div>
+                        <strong>Academic insights</strong>
+                        <small>Attendance and results</small>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="auth-form-panel">
+            <div class="auth-form-container">
+                <a class="auth-mobile-brand" asp-controller="Account" asp-action="Login">
+                    <span class="auth-mark small">SM</span>
+                    <strong>Student Management</strong>
+                </a>
+
+                <div class="auth-heading">
+                    <span class="auth-kicker">WELCOME BACK</span>
+                    <h2>Sign in to your account</h2>
+                    <p>Enter your credentials to continue.</p>
+                </div>
+
+                <form asp-controller="Account" asp-action="Login" method="post">
+                    @Html.AntiForgeryToken()
+                    <input asp-for="ReturnUrl" type="hidden" />
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control auth-input" autocomplete="username" placeholder="name@college.edu" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label"></label>
+                        <input asp-for="Password" class="form-control auth-input" autocomplete="current-password" placeholder="Enter your password" />
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex align-items-center justify-content-between mb-4">
+                        <div class="form-check">
+                            <input asp-for="RememberMe" class="form-check-input" />
+                            <label asp-for="RememberMe" class="form-check-label"></label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn auth-submit w-100">
+                        Sign in
+                        <span aria-hidden="true">→</span>
+                    </button>
+                </form>
+
+                <p class="auth-footer">Authorized personnel only</p>
+                <p class="text-center mt-3 mb-0">
+                    Student account?
+                    <a asp-controller="Account" asp-action="Register" class="fw-bold text-decoration-none">Create an account</a>
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+</body>
+</html>

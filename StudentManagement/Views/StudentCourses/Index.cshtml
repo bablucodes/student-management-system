@@ -1,0 +1,41 @@
+@model StudentManagement.ViewModels.FacultyCourseViewModel
+
+@{
+    ViewData["Title"] = "My courses";
+}
+
+<div class="page-heading">
+    <span class="eyebrow">MY ACADEMICS</span>
+    <h1>My courses</h1>
+    <p>Your current active course enrollments.</p>
+</div>
+
+<section class="dashboard-panel">
+    @if (Model.Courses.Count == 0)
+    {
+        <div class="empty-state">
+            <div class="empty-state-icon">CR</div>
+            <h3>No active courses yet</h3>
+            <p>Course enrollments will appear here once they are assigned.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table dashboard-table align-middle mb-0">
+                <thead><tr><th>Course</th><th>Department</th><th>Faculty</th><th>Credits</th></tr></thead>
+                <tbody>
+                @foreach (var course in Model.Courses)
+                {
+                    <tr>
+                        <td><span class="fw-semibold">@course.Name</span><small class="d-block text-muted">@course.Code</small></td>
+                        <td>@course.DepartmentName</td>
+                        <td>@(course.FacultyName ?? "Not assigned")</td>
+                        <td>@course.Credits</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

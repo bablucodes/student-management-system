@@ -1,0 +1,27 @@
+@model StudentManagement.ViewModels.FacultyFormViewModel
+
+@{
+    ViewData["Title"] = "Add faculty";
+}
+
+<div class="page-heading">
+    <a asp-action="Index" class="back-link">← Back to faculty</a>
+    <span class="eyebrow">FACULTY MANAGEMENT</span>
+    <h1>Add faculty member</h1>
+    <p>Create a faculty profile and login account.</p>
+</div>
+
+<section class="dashboard-panel form-panel">
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+        <partial name="_FacultyForm" model="Model" />
+        <div class="form-actions">
+            <a asp-action="Index" class="btn btn-light">Cancel</a>
+            <button type="submit" class="btn btn-primary">Create faculty account</button>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

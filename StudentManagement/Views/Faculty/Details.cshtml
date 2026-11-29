@@ -1,0 +1,79 @@
+@model StudentManagement.ViewModels.FacultyDetailsViewModel
+
+@{
+    ViewData["Title"] = "Faculty profile";
+}
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @successMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["InfoMessage"] is string infoMessage)
+{
+    <div class="alert alert-info">@infoMessage</div>
+}
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-warning">@errorMessage</div>
+}
+
+<div class="page-heading d-flex flex-wrap justify-content-between align-items-end gap-3">
+    <div>
+        <a asp-action="Index" class="back-link">← Back to faculty</a>
+        <span class="eyebrow">FACULTY PROFILE</span>
+        <h1>@Model.FullName</h1>
+        <p>@Model.EmployeeId <span class="mx-2">·</span> @Model.DepartmentName</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit faculty</a>
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Delete</a>
+    </div>
+</div>
+
+<section class="dashboard-panel profile-panel">
+    <div class="panel-heading">
+        <div><h2>Faculty information</h2><p>Profile and account details.</p></div>
+        <span class="account-badge">@(Model.HasLoginAccount ? "Login linked" : "No login account")</span>
+    </div>
+    <dl class="profile-grid">
+        <div><dt>Employee ID</dt><dd>@Model.EmployeeId</dd></div>
+        <div><dt>Full name</dt><dd>@Model.FullName</dd></div>
+        <div><dt>Email address</dt><dd>@Model.Email</dd></div>
+        <div><dt>Phone</dt><dd>@(string.IsNullOrWhiteSpace(Model.Phone) ? "Not provided" : Model.Phone)</dd></div>
+        <div><dt>Department</dt><dd>@Model.DepartmentName</dd></div>
+    </dl>
+</section>
+
+<section class="dashboard-panel">
+    <div class="panel-heading">
+        <div><h2>Assigned courses</h2><p>Courses taught by this faculty member.</p></div>
+        <a asp-controller="Courses" asp-action="Index" class="text-link">Manage courses →</a>
+    </div>
+    @if (Model.Courses.Count == 0)
+    {
+        <p class="text-muted mb-0">No courses are assigned yet.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table dashboard-table align-middle mb-0">
+                <thead><tr><th>Course</th><th>Credits</th><th>Department</th><th>Students</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var course in Model.Courses)
+                {
+                    <tr>
+                        <td><span class="fw-semibold">@course.Name</span><small class="d-block text-muted">@course.Code</small></td>
+                        <td>@course.Credits</td>
+                        <td>@course.DepartmentName</td>
+                        <td>@course.ActiveEnrollmentCount</td>
+                        <td class="text-end"><a asp-controller="Courses" asp-action="Details" asp-route-id="@course.Id" class="table-action">Manage</a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

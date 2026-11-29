@@ -1,0 +1,46 @@
+@model StudentManagement.ViewModels.FacultyCourseViewModel
+
+@{
+    ViewData["Title"] = "My courses";
+}
+
+<div class="page-heading">
+    <span class="eyebrow">FACULTY WORKSPACE</span>
+    <h1>My assigned courses</h1>
+    <p>View the courses assigned to you and their active student rosters.</p>
+</div>
+
+<section class="dashboard-panel">
+    @if (Model.Courses.Count == 0)
+    {
+        <div class="empty-state">
+            <div class="empty-state-icon">CR</div>
+            <h3>No courses assigned</h3>
+            <p>Contact an administrator to be assigned to a course.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table dashboard-table align-middle mb-0">
+                <thead><tr><th>Course</th><th>Department</th><th>Credits</th><th>Students</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var course in Model.Courses)
+                {
+                    <tr>
+                        <td><span class="fw-semibold">@course.Name</span><small class="d-block text-muted">@course.Code</small></td>
+                        <td>@course.DepartmentName</td>
+                        <td>@course.Credits</td>
+                        <td>@course.ActiveEnrollmentCount</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Details" asp-route-id="@course.Id" class="table-action">View students</a>
+                            <a asp-controller="Attendance" asp-action="Mark" asp-route-id="@course.Id" class="table-action">Attendance</a>
+                            <a asp-controller="Marks" asp-action="Details" asp-route-id="@course.Id" class="table-action">Marks</a>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

@@ -1,0 +1,35 @@
+@model StudentManagement.Models.Course
+
+@{
+    ViewData["Title"] = "Delete course";
+    var hasHistory = (bool)(ViewData["HasHistory"] ?? false);
+}
+
+<div class="page-heading">
+    <a asp-action="Details" asp-route-id="@Model.Id" class="back-link">← Back to course</a>
+    <span class="eyebrow">CONFIRM ACTION</span>
+    <h1>Delete course?</h1>
+    <p>Courses with enrollment, attendance, or marks history are protected from deletion.</p>
+</div>
+
+<section class="dashboard-panel delete-panel">
+    <div class="delete-warning">
+        <span class="delete-warning-icon">!</span>
+        <p>This action cannot be undone. Remove course records only when no academic history exists.</p>
+    </div>
+    <dl class="profile-grid compact-profile">
+        <div><dt>Course code</dt><dd>@Model.Code</dd></div>
+        <div><dt>Course name</dt><dd>@Model.Name</dd></div>
+        <div><dt>Department</dt><dd>@Model.Department.Name</dd></div>
+        <div><dt>Assigned faculty</dt><dd>@(Model.Faculty?.FullName ?? "Not assigned")</dd></div>
+    </dl>
+    @if (hasHistory)
+    {
+        <div class="alert alert-warning mt-3 mb-0">This course has academic records and cannot be deleted.</div>
+    }
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="form-actions">
+        @Html.AntiForgeryToken()
+        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-light">Cancel</a>
+        <button type="submit" class="btn btn-danger" disabled="@hasHistory">Delete course</button>
+    </form>
+</section>

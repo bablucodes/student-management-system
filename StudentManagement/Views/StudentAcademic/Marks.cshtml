@@ -1,0 +1,60 @@
+@model StudentManagement.ViewModels.StudentMarksViewModel
+
+@{
+    ViewData["Title"] = "My results";
+}
+
+<div class="page-heading">
+    <span class="eyebrow">MY ACADEMICS</span>
+    <h1>My results</h1>
+    <p>Your published marks and calculated course percentages.</p>
+</div>
+
+<section class="stat-grid student-stat-grid">
+    <article class="stat-card">
+        <div class="stat-icon courses-icon">MK</div>
+        <div class="stat-label">Courses with marks</div>
+        <div class="stat-value">@Model.Results.Count</div>
+        <span class="stat-note">Results currently available</span>
+    </article>
+    <article class="stat-card">
+        <div class="stat-icon attendance-icon">AV</div>
+        <div class="stat-label">Average result</div>
+        <div class="stat-value">@(Model.AveragePercentage?.ToString("0.#") ?? "—")<span class="stat-percent">@(Model.AveragePercentage.HasValue ? "%" : "")</span></div>
+        <span class="stat-note">Average across available course marks</span>
+    </article>
+</section>
+
+<section class="dashboard-panel">
+    <div class="panel-heading"><div><h2>Course results</h2><p>Internal and examination marks are combined for the percentage.</p></div></div>
+    @if (Model.Results.Count == 0)
+    {
+        <div class="empty-state">
+            <div class="empty-state-icon">MK</div>
+            <h3>No results available</h3>
+            <p>Your results will appear here after marks are entered by faculty.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table dashboard-table align-middle mb-0">
+                <thead><tr><th>Course</th><th>Course code</th><th>Internal</th><th>Examination</th><th>Total</th><th>Maximum</th><th>Percentage</th></tr></thead>
+                <tbody>
+                @foreach (var result in Model.Results)
+                {
+                    <tr>
+                        <td class="fw-semibold">@result.CourseName</td>
+                        <td>@result.CourseCode</td>
+                        <td>@result.InternalMarks.ToString("0.##")</td>
+                        <td>@result.ExaminationMarks.ToString("0.##")</td>
+                        <td>@result.TotalMarks.ToString("0.##")</td>
+                        <td>@result.MaximumMarks.ToString("0.##")</td>
+                        <td><span class="semester-badge">@result.Percentage.ToString("0.#")%</span></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

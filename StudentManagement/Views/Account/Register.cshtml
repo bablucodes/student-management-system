@@ -1,0 +1,101 @@
+@model StudentManagement.ViewModels.RegisterViewModel
+
+@{
+    Layout = null;
+    ViewData["Title"] = "Create student account";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Student Management</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="auth-body">
+    <main class="auth-shell">
+        <section class="auth-brand" aria-label="Create a student account">
+            <div class="auth-brand-content">
+                <div class="auth-mark">SM</div>
+                <h1>Join your academic workspace</h1>
+                <p>Create a student account to access enrolled courses, attendance and academic results.</p>
+            </div>
+        </section>
+
+        <section class="auth-form-panel">
+            <div class="auth-form-container register-form-container">
+                <div class="auth-heading">
+                    <span class="auth-kicker">STUDENT REGISTRATION</span>
+                    <h2>Create your account</h2>
+                    <p>Complete the form to register.</p>
+                </div>
+
+                <form asp-controller="Account" asp-action="Register" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="FullName" class="form-label"></label>
+                        <input asp-for="FullName" class="form-control auth-input" autocomplete="name" />
+                        <span asp-validation-for="FullName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control auth-input" autocomplete="email" placeholder="student@college.edu" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-7 mb-3">
+                            <label asp-for="DepartmentId" class="form-label"></label>
+                            <select asp-for="DepartmentId" asp-items="Model.Departments" class="form-select auth-input">
+                                <option value="">Select department</option>
+                            </select>
+                            <span asp-validation-for="DepartmentId" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-5 mb-3">
+                            <label asp-for="Semester" class="form-label"></label>
+                            <select asp-for="Semester" class="form-select auth-input">
+                                @for (var semester = 1; semester <= 8; semester++)
+                                {
+                                    <option value="@semester">Semester @semester</option>
+                                }
+                            </select>
+                            <span asp-validation-for="Semester" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label"></label>
+                        <input asp-for="Password" class="form-control auth-input" autocomplete="new-password" />
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="ConfirmPassword" class="form-label"></label>
+                        <input asp-for="ConfirmPassword" class="form-control auth-input" autocomplete="new-password" />
+                        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                    </div>
+
+                    <button type="submit" class="btn auth-submit w-100">
+                        Create student account
+                        <span aria-hidden="true">→</span>
+                    </button>
+                </form>
+
+                <p class="text-center mt-3 mb-0">
+                    Already registered?
+                    <a asp-controller="Account" asp-action="Login" class="fw-bold text-decoration-none">Sign in</a>
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+</body>
+</html>

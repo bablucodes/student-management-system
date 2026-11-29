@@ -1,0 +1,72 @@
+@model StudentManagement.ViewModels.FacultyListViewModel
+
+@{
+    ViewData["Title"] = "Faculty";
+}
+
+<div class="page-heading d-flex flex-wrap justify-content-between align-items-end gap-3">
+    <div>
+        <span class="eyebrow">PEOPLE DIRECTORY</span>
+        <h1>Faculty</h1>
+        <p>Manage faculty profiles, login accounts and course assignments.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary"><span class="me-1">+</span> Add faculty</a>
+</div>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @successMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["InfoMessage"] is string infoMessage)
+{
+    <div class="alert alert-info">@infoMessage</div>
+}
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-warning">@errorMessage</div>
+}
+
+<section class="dashboard-panel">
+    <div class="student-list-summary">
+        <span><strong>@Model.FacultyMembers.Count</strong> faculty member@(Model.FacultyMembers.Count == 1 ? "" : "s")</span>
+    </div>
+    @if (Model.FacultyMembers.Count == 0)
+    {
+        <div class="empty-state">
+            <div class="empty-state-icon">FC</div>
+            <h3>No faculty members yet</h3>
+            <p>Add faculty to create their secure login and assign courses.</p>
+            <a asp-action="Create" class="btn btn-primary btn-sm">Add faculty</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table dashboard-table align-middle mb-0">
+                <thead><tr><th>Faculty member</th><th>Employee ID</th><th>Department</th><th>Courses</th><th>Account</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var faculty in Model.FacultyMembers)
+                {
+                    <tr>
+                        <td>
+                            <span class="d-block fw-semibold">@faculty.FullName</span>
+                            <small class="text-muted">@faculty.Email</small>
+                        </td>
+                        <td>@faculty.EmployeeId</td>
+                        <td>@faculty.DepartmentName</td>
+                        <td>@faculty.AssignedCourseCount</td>
+                        <td><span class="semester-badge">@(faculty.HasLoginAccount ? "Linked" : "No login")</span></td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Details" asp-route-id="@faculty.Id" class="table-action">View</a>
+                            <a asp-action="Edit" asp-route-id="@faculty.Id" class="table-action ms-2">Edit</a>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

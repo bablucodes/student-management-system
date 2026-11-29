@@ -1,0 +1,119 @@
+@model StudentManagement.ViewModels.CourseMarksViewModel
+
+@{
+    ViewData["Title"] = "Course marks";
+}
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @successMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+        @errorMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="page-heading d-flex flex-wrap justify-content-between align-items-end gap-3">
+    <div>
+        <a asp-action="Index" class="back-link">← Back to marks</a>
+        <span class="eyebrow">COURSE RESULTS</span>
+        <h1>@Model.CourseName</h1>
+        <p>@Model.CourseCode <span class="mx-2">·</span> @Model.DepartmentName</p>
+    </div>
+    <a asp-action="Export" asp-route-id="@Model.CourseId" asp-route-search="@Model.Search"
+       asp-route-hasMarks="@Model.HasMarks" class="btn btn-outline-primary">Export CSV</a>
+</div>
+
+<section class="dashboard-panel">
+    <div class="panel-heading">
+        <div>
+            <h2>Student marks</h2>
+            <p>Internal and examination marks are combined, and the total must not exceed the maximum marks.</p>
+        </div>
+    </div>
+    <form asp-action="Details" asp-route-id="@Model.CourseId" method="get" class="student-filters report-filters">
+        <div class="filter-search">
+            <label for="marks-search" class="form-label">Student</label>
+            <input id="marks-search" name="search" value="@Model.Search" class="form-control"
+                   placeholder="Search name or student ID" />
+        </div>
+        <div class="report-filter-status">
+            <label for="hasMarks" class="form-label">Result status</label>
+            <select id="hasMarks" name="hasMarks" class="form-select">
+                <option value="">All students</option>
+                <option value="true" selected="@(Model.HasMarks == true)">Marks entered</option>
+                <option value="false" selected="@(Model.HasMarks == false)">Awaiting marks</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-outline-primary align-self-end">Apply filters</button>
+        @if (!string.IsNullOrWhiteSpace(Model.Search) || Model.HasMarks.HasValue)
+        {
+            <a asp-action="Details" asp-route-id="@Model.CourseId" class="btn btn-light align-self-end">Clear</a>
+        }
+        <span class="report-summary align-self-end">
+            @Model.Students.Count students · @Model.MarkedStudentCount with marks
+        </span>
+    </form>
+    @if (Model.Students.Count == 0)
+    {
+        <div class="empty-state">
+            <div class="empty-state-icon">ST</div>
+            <h3>No matching students</h3>
+            <p>Try changing the search or result-status filter.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table dashboard-table academic-marks-table align-middle mb-0">
+                <thead><tr><th>Student</th><th>Enrollment</th><th>Internal</th><th>Examination</th><th>Maximum</th><th>Total</th><th>Result</th></tr></thead>
+                <tbody>
+                @foreach (var student in Model.Students)
+                {
+                    <tr>
+                        <td>
+                            <span class="fw-semibold">@student.FullName</span>
+                            <small class="d-block text-muted">@student.StudentNumber · Semester @student.Semester</small>
+                        </td>
+                        <td><span class="semester-badge @(student.IsActive ? "" : "inactive-badge")">@(student.IsActive ? "Active" : "Inactive")</span></td>
+                        @if (!Model.IsAdmin && student.IsActive)
+                        {
+                            var formId = $"mark-form-{student.StudentId}";
+                            <td><input form="@formId" name="InternalMarks" type="number" min="0" max="100" step="0.01" value="@student.InternalMarks.ToString("0.##")" aria-label="Internal marks for @student.FullName" class="form-control academic-mark-input" /></td>
+                            <td><input form="@formId" name="ExaminationMarks" type="number" min="0" max="100" step="0.01" value="@student.ExaminationMarks.ToString("0.##")" aria-label="Examination marks for @student.FullName" class="form-control academic-mark-input" /></td>
+                            <td><input form="@formId" name="MaximumMarks" type="number" min="1" max="100" step="0.01" value="@student.MaximumMarks.ToString("0.##")" aria-label="Maximum marks for @student.FullName" class="form-control academic-mark-input" /></td>
+                            <td>@(student.HasMarks ? (student.InternalMarks + student.ExaminationMarks).ToString("0.##") : "—")</td>
+                            <td>
+                                <form id="@formId" asp-action="Save" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="CourseId" value="@Model.CourseId" />
+                                    <input type="hidden" name="StudentId" value="@student.StudentId" />
+                                    <button type="submit" class="table-action">Save</button>
+                                </form>
+                                @if (student.Percentage.HasValue)
+                                {
+                                    <small class="d-block text-muted">@student.Percentage.Value.ToString("0.#")%</small>
+                                }
+                            </td>
+                        }
+                        else
+                        {
+                            <td>@(student.HasMarks ? student.InternalMarks.ToString("0.##") : "—")</td>
+                            <td>@(student.HasMarks ? student.ExaminationMarks.ToString("0.##") : "—")</td>
+                            <td>@(student.HasMarks ? student.MaximumMarks.ToString("0.##") : "—")</td>
+                            <td>@(student.HasMarks ? (student.InternalMarks + student.ExaminationMarks).ToString("0.##") : "—")</td>
+                            <td>@(student.Percentage.HasValue ? $"{student.Percentage.Value:0.#}%" : "Not entered")</td>
+                        }
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

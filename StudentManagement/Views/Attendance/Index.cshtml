@@ -1,0 +1,49 @@
+@model StudentManagement.ViewModels.AcademicCourseListViewModel
+
+@{
+    ViewData["Title"] = "Attendance";
+    var isFaculty = User.IsInRole("Faculty");
+}
+
+<div class="page-heading">
+    <span class="eyebrow">ACADEMIC RECORDS</span>
+    <h1>Attendance</h1>
+    <p>@(isFaculty ? "Take attendance for your assigned courses and review saved sessions." : "Review attendance sessions across the course catalogue.")</p>
+</div>
+
+<section class="dashboard-panel">
+    @if (Model.Courses.Count == 0)
+    {
+        <div class="empty-state">
+            <div class="empty-state-icon">AT</div>
+            <h3>No courses available</h3>
+            <p>Courses will appear here when they are available for your account.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table dashboard-table align-middle mb-0">
+                <thead><tr><th>Course</th><th>Department</th><th>Faculty</th><th>Active students</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var course in Model.Courses)
+                {
+                    <tr>
+                        <td><span class="fw-semibold">@course.Name</span><small class="d-block text-muted">@course.Code</small></td>
+                        <td>@course.DepartmentName</td>
+                        <td>@(course.FacultyName ?? "Not assigned")</td>
+                        <td>@course.ActiveEnrollmentCount</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Details" asp-route-id="@course.Id" class="table-action">View history</a>
+                            @if (isFaculty)
+                            {
+                                <a asp-action="Mark" asp-route-id="@course.Id" class="table-action">Mark attendance</a>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

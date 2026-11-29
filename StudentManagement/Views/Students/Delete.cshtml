@@ -1,0 +1,29 @@
+@model StudentManagement.Models.Student
+
+@{
+    ViewData["Title"] = "Delete student";
+}
+
+<div class="page-heading">
+    <a asp-action="Details" asp-route-id="@Model.Id" class="back-link">← Back to student profile</a>
+    <span class="eyebrow">CONFIRM ACTION</span>
+    <h1>Delete student record?</h1>
+    <p>This action removes the student record and any linked login account.</p>
+</div>
+
+<section class="dashboard-panel delete-panel">
+    <div class="delete-warning">
+        <span class="delete-warning-icon">!</span>
+        <p>This cannot be undone. Student records with course enrollments cannot be deleted.</p>
+    </div>
+    <dl class="profile-grid compact-profile">
+        <div><dt>Student ID</dt><dd>@Model.StudentId</dd></div>
+        <div><dt>Full name</dt><dd>@Model.FullName</dd></div>
+        <div><dt>Email</dt><dd>@Model.Email</dd></div>
+    </dl>
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="form-actions">
+        @Html.AntiForgeryToken()
+        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-light">Cancel</a>
+        <button type="submit" class="btn btn-danger">Delete student</button>
+    </form>
+</section>

@@ -1,0 +1,166 @@
+@model StudentManagement.ViewModels.StudentListViewModel
+
+@{
+    ViewData["Title"] = "Students";
+}
+
+<div class="page-heading d-flex flex-wrap justify-content-between align-items-end gap-3">
+    <div>
+        <span class="eyebrow">ACADEMIC RECORDS</span>
+        <h1>Students</h1>
+        <p>Search, filter and manage student records.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="Export" asp-route-search="@Model.Search" asp-route-departmentId="@Model.DepartmentId"
+           asp-route-semester="@Model.Semester" class="btn btn-outline-primary">Export CSV</a>
+        <a asp-action="Create" class="btn btn-primary"><span class="me-1">+</span> Add student</a>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @successMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+        @errorMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<section class="dashboard-panel student-list-panel">
+    <form asp-action="Index" method="get" class="student-filters">
+        <div class="filter-search">
+            <label class="visually-hidden" for="search">Search students</label>
+            <input id="search" name="search" value="@Model.Search" class="form-control" placeholder="Search name, student ID or email" />
+        </div>
+        <div class="filter-department">
+            <label class="visually-hidden" for="departmentId">Department</label>
+            <select id="departmentId" name="departmentId" class="form-select">
+                <option value="">All departments</option>
+                @foreach (var department in Model.Departments)
+                {
+                    if (Model.DepartmentId?.ToString() == department.Value)
+                    {
+                        <option value="@department.Value" selected>@department.Text</option>
+                    }
+                    else
+                    {
+                        <option value="@department.Value">@department.Text</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="filter-semester">
+            <label class="visually-hidden" for="semester">Semester</label>
+            <select id="semester" name="semester" class="form-select">
+                <option value="">All semesters</option>
+                @for (var term = 1; term <= 8; term++)
+                {
+                    if (Model.Semester == term)
+                    {
+                        <option value="@term" selected>Semester @term</option>
+                    }
+                    else
+                    {
+                        <option value="@term">Semester @term</option>
+                    }
+                }
+            </select>
+        </div>
+        <button type="submit" class="btn btn-outline-primary">Apply filters</button>
+        @if (!string.IsNullOrEmpty(Model.Search) || Model.DepartmentId.HasValue || Model.Semester.HasValue)
+        {
+            <a asp-action="Index" class="btn btn-light">Clear</a>
+        }
+    </form>
+
+    <div class="student-list-summary">
+        <span><strong>@Model.TotalCount</strong> student@(Model.TotalCount == 1 ? "" : "s") found</span>
+        @if (Model.TotalPages > 0)
+        {
+            <span>Page @Model.Page of @Model.TotalPages</span>
+        }
+    </div>
+
+    @if (Model.Students.Count == 0)
+    {
+        <div class="empty-state">
+            <div class="empty-state-icon">ST</div>
+            <h3>No students found</h3>
+            <p>Try adjusting your search or filters, or add a new student record.</p>
+            <a asp-action="Create" class="btn btn-primary btn-sm">Add student</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table dashboard-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Student ID</th>
+                        <th>Department</th>
+                        <th>Semester</th>
+                        <th>Admission date</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var student in Model.Students)
+                {
+                    <tr>
+                        <td>
+                            <div class="person-cell">
+                                <span class="person-avatar">@student.FullName.Substring(0, 1).ToUpperInvariant()</span>
+                                <span>
+                                    <span class="d-block fw-semibold">@student.FullName</span>
+                                    <small class="text-muted">@student.Email</small>
+                                </span>
+                            </div>
+                        </td>
+                        <td class="text-muted">@student.StudentId</td>
+                        <td>@student.DepartmentName</td>
+                        <td><span class="semester-badge">Semester @student.Semester</span></td>
+                        <td>@student.AdmissionDate.ToString("dd MMM yyyy")</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Details" asp-route-id="@student.Id" class="table-action">View</a>
+                            <a asp-action="Edit" asp-route-id="@student.Id" class="table-action ms-2">Edit</a>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="pagination-wrap" aria-label="Student list pages">
+            <ul class="pagination mb-0">
+                <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-search="@Model.Search"
+                       asp-route-departmentId="@Model.DepartmentId" asp-route-semester="@Model.Semester"
+                       asp-route-page="@(Model.Page - 1)">Previous</a>
+                </li>
+                @for (var pageNumber = 1; pageNumber <= Model.TotalPages; pageNumber++)
+                {
+                    <li class="page-item @(pageNumber == Model.Page ? "active" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-search="@Model.Search"
+                           asp-route-departmentId="@Model.DepartmentId" asp-route-semester="@Model.Semester"
+                           asp-route-page="@pageNumber">@pageNumber</a>
+                    </li>
+                }
+                <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-search="@Model.Search"
+                       asp-route-departmentId="@Model.DepartmentId" asp-route-semester="@Model.Semester"
+                       asp-route-page="@(Model.Page + 1)">Next</a>
+                </li>
+            </ul>
+        </nav>
+    }
+</section>
